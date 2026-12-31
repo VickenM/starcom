@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Star Rift • Local Duel</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#05081a;color:white;overflow:hidden;font-family:Consolas,monospace}
+canvas{display:block;width:100vw;height:100dvh}
+nav{position:absolute;bottom:clamp(10px,3vh,34px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:clamp(10px,2vw,36px);white-space:nowrap}
+.group,.tools{display:flex;align-items:center;gap:6px}
+.group{color:#b1bcd6;font-size:clamp(11px,1vw,16px);font-weight:bold}
+b{color:#42eaff;margin-right:8px;font-size:1.25em}
+.red b{color:#ff675f}
+span{margin:0 10px 0 2px}
+kbd,button{display:inline-grid;place-items:center;color:#eef4ff;background:#11182eee;border:1px solid #475475;box-shadow:0 2px #273251;border-radius:5px;height:2.15em;min-width:2.2em;font:bold 1em Consolas,monospace;padding:0 6px}
+button{height:40px;width:40px;cursor:pointer;border-radius:8px}
+button:hover,button:focus-visible,kbd.on{background:#28365f;border-color:#8da0d8}
+.tools{gap:10px}
+svg{width:18px;height:18px;fill:currentColor}
+@media(max-width:920px){nav{gap:10px}.group{gap:3px}span,b{margin-right:4px}button{width:32px;height:32px;min-width:0}}
+@media(max-width:740px){span{display:none}}
+@media(max-width:470px){nav{gap:5px}kbd{min-width:1.6em;padding:0 3px}.tools{gap:4px}b{margin:0}}
+</style>
+<canvas aria-label="Star Rift. Two-player space duel. First to five wins. Escape pauses."></canvas>
+<nav aria-label="Game controls">
+<div class="group"><b>P1</b><kbd data-key="KeyA">A</kbd><kbd data-key="KeyD">D</kbd><span>Turn</span><kbd data-key="KeyW">W</kbd><span>Thrust</span><kbd data-key="Space">Space</kbd><span>Fire</span></div>
+<div class="tools">
+<button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 18 18"><path d="M3 2h4v14H3zm8 0h4v14h-4z"/></svg></button>
+<button id="sound" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 18 18"><path d="M1 6h3l5-4v14l-5-4H1z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="1.7" d="M11 5q4 4 0 8M14 2q6 7 0 14"/></svg></button>
+</div>
+<div class="group red"><b>P2</b><kbd data-key="ArrowLeft">←</kbd><kbd data-key="ArrowRight">→</kbd><span>Turn</span><kbd data-key="ArrowUp">↑</kbd><span>Thrust</span><kbd data-key="Enter">Enter</kbd><span>Fire</span></div>
+</nav>
+<script src="arena.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</html>
