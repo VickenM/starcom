@@ -54,16 +54,17 @@ function resize(){
   unit=Math.min(W/1280,H/670,1.55);
   topEdge=89*unit;bottomEdge=H-Math.max(56,83*unit);
   const aspect=W/Math.max(100,bottomEdge-topEdge);
-  if(game)game.resize(aspect);else game=new Arena(aspect,effect);
+  if(!game)game=new Arena(aspect,effect);
+  else if(!online.role)game.resize(aspect);
 }
 resize();addEventListener("resize",resize);
 function hud(){
   ctx.save();ctx.translate(W/2,0);ctx.scale(unit,unit);
   for(const shadow of [true,false]){
-    label("STAR",-65,39+(shadow?4:0),4.8,shadow?"#364974":"#f3f8ff",1,true);
-    label("RIFT",65,39+(shadow?4:0),4.8,shadow?"#303e72":"#8c9fff",1,true);
+    label("STAR",-51,39+(shadow?4:0),4.8,shadow?"#364974":"#f3f8ff",1,true);
+    label("COM",66,39+(shadow?4:0),4.8,shadow?"#303e72":"#8c9fff",1,true);
   }
-  label("LOCAL DUEL",0,72,1.52,"#a1adce",2.25);
+  label(online.role?(online.role==="host"?"ONLINE P1":"ONLINE P2"):"LOCAL DUEL",0,72,1.52,"#a1adce",2.25);
   for(const i of [0,1]){
     const dir=i?-1:1,col=colors[i],edge=-dir*(W/(2*unit)-38);
     ctx.fillStyle="#424e70";ctx.fillRect(70*dir,71,45*dir,1.5);
@@ -81,9 +82,9 @@ function hud(){
 }
 function draw(time){
   drawStars(game.cam,game.w,game.h);
-  const {cam,w,h,ships,bullets}=game,k=W/w*cam.z;
+  const {cam,w,h,ships,bullets}=game,scale=Math.min(W/w,(bottomEdge-topEdge)/h),k=scale*cam.z;
   const X=x=>W/2+(x-cam.x)*k,Y=y=>(topEdge+bottomEdge)/2+(y-cam.y)*k;
-  ctx.save();ctx.beginPath();ctx.rect(0,topEdge,W,bottomEdge-topEdge);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.rect((W-w*scale)/2,(topEdge+bottomEdge-h*scale)/2,w*scale,h*scale);ctx.clip();
   const planet=game.planet;
   drawPlanet(X(planet.x),Y(planet.y),planet.r*k);
   for(const p of bullets){
@@ -127,7 +128,14 @@ function clearKeys(){
 }
 function togglePause(){
   if(game.finished)return;
-  paused=!paused;clearKeys();
+  if(online.role==="guest"){online.send({type:"pause",value:!paused});return}
+  paused=!paused;clearKeys();syncPause();online.update(true);
+}
+function restart(){
+  if(online.role==="guest"){online.send({type:"restart"});return}
+  game.score=[0,0];game.reset();clearKeys();online.update(true);
+}
+function syncPause(){
   pauseButton.title=(paused?"Resume":"Pause")+" (Esc)";
   pauseButton.setAttribute("aria-label",paused?"Resume":"Pause");
   pauseButton.querySelector("path").setAttribute("d",paused?"M3 1L16 9L3 17Z":"M3 2h4v14H3zm8 0h4v14h-4z");
@@ -142,27 +150,28 @@ pauseButton.onclick=()=>{togglePause();pauseButton.blur()};
 soundButton.onclick=()=>{toggleSound();soundButton.blur()};
 const caps=new Map([...document.querySelectorAll("kbd")].map(el=>[el.dataset.key,el]));
 addEventListener("keydown",e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(online.waiting||e.ctrlKey||e.metaKey||e.altKey)return;
   if(caps.has(e.code))e.preventDefault();
   if(e.repeat)return;
   enableAudio();
   if(e.code==="Escape")togglePause();
   if(e.code==="KeyM")toggleSound();
-  if(e.code==="KeyR"&&game.finished){game.score=[0,0];game.reset();clearKeys()}
-  if(!paused&&caps.has(e.code)){keys.add(e.code);caps.get(e.code).classList.add("on")}
+  if(e.code==="KeyR"&&game.finished)restart();
+  if(!paused&&caps.has(e.code)){keys.add(e.code);caps.get(e.code).classList.add("on");online.update()}
 });
-addEventListener("keyup",e=>{keys.delete(e.code);caps.get(e.code)?.classList.remove("on")});
+addEventListener("keyup",e=>{keys.delete(e.code);caps.get(e.code)?.classList.remove("on");online.update()});
 addEventListener("blur",()=>{
   clearKeys();
-  if(!paused&&!game.finished&&game.ships.some(s=>s.hp<10||s.vx||s.vy))togglePause();
+  if(online.role)online.update(true);
+  else if(!online.waiting&&!paused&&!game.finished&&game.ships.some(s=>s.hp<10||s.vx||s.vy))togglePause();
 });
 let last=performance.now(),acc=0;
 function frame(t){
   acc+=Math.max(0,Math.min(.08,(t-last)/1000));last=t;
   const dt=1/120;
   while(acc>=dt){
-    if(!paused){
-      game.step(dt,keys);
+    if(!paused&&!online.waiting){
+      if(online.role!=="guest")game.step(dt,online.role?online.input():keys);
       for(let j=particles.length-1;j>=0;j--){
         const p=particles[j];game.move(p,dt);
         if((p.life-=dt)<=0)particles.splice(j,1);
@@ -170,7 +179,7 @@ function frame(t){
     }
     acc-=dt;
   }
-  draw(t);requestAnimationFrame(frame);
+  online.update();draw(t);requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Star Rift • Local Duel</title>
+<title>Star Com • Space Duel</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#05081a;color:white;overflow:hidden;font-family:Consolas,monospace}
@@ -21,17 +21,45 @@ svg{width:18px;height:18px;fill:currentColor}
 @media(max-width:920px){nav{gap:10px}.group{gap:3px}span,b{margin-right:4px}button{width:32px;height:32px;min-width:0}}
 @media(max-width:740px){span{display:none}}
 @media(max-width:470px){nav{gap:5px}kbd{min-width:1.6em;padding:0 3px}.tools{gap:4px}b{margin:0}}
+#online{width:auto;padding:0 14px;color:#55edff;border-color:#2683a1;font-size:14px}
+dialog{width:min(408px,94vw);background:#0b1126;color:#e9efff;border:1px solid #475475;border-radius:14px;padding:26px;box-shadow:0 10px 70px #010313}
+dialog::backdrop{background:#020616c9}
+dialog h2{margin:0 0 16px;font-size:23px}
+dialog button{width:100%;font-size:15px}
+button.primary{background:#55edff;color:#071629;border-color:#55edff}
+dialog p{line-height:1.5;color:#bbc7e5;font-size:14px}
+dialog form{display:flex;gap:10px;margin:14px 0}
+input{background:#04091a;border:1px solid #475475;color:white;border-radius:6px;font:bold 16px monospace;text-transform:uppercase;letter-spacing:2px;width:55%;padding:8px}
+form button{flex:1}
+#code{display:block;font-size:34px;text-align:center;letter-spacing:5px;margin:20px 0;color:#55edff;user-select:all}
+#back{margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:1000px){#online{position:fixed;bottom:52px;left:50%;transform:translateX(-50%);height:30px}}
 </style>
 <canvas aria-label="Star Rift. Two-player space duel. First to five wins. Escape pauses."></canvas>
 <nav aria-label="Game controls">
 <div class="group"><b>P1</b><kbd data-key="KeyA">A</kbd><kbd data-key="KeyD">D</kbd><span>Turn</span><kbd data-key="KeyW">W</kbd><span>Thrust</span><kbd data-key="Space">Space</kbd><span>Fire</span></div>
 <div class="tools">
+<button id="online">Online</button>
 <button id="pause" title="Pause (Esc)" aria-label="Pause"><svg viewBox="0 0 18 18"><path d="M3 2h4v14H3zm8 0h4v14h-4z"/></svg></button>
 <button id="sound" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 18 18"><path d="M1 6h3l5-4v14l-5-4H1z"/><path id="waves" fill="none" stroke="currentColor" stroke-width="1.7" d="M11 5q4 4 0 8M14 2q6 7 0 14"/></svg></button>
 </div>
 <div class="group red"><b>P2</b><kbd data-key="ArrowLeft">←</kbd><kbd data-key="ArrowRight">→</kbd><span>Turn</span><kbd data-key="ArrowUp">↑</kbd><span>Thrust</span><kbd data-key="Enter">Enter</kbd><span>Fire</span></div>
 </nav>
+<dialog id="lobby" aria-labelledby="heading">
+<h2 id="heading">Online duel</h2>
+<p id="status" role="status">Host a match or enter a friend's room code.</p>
+<div id="choices">
+<button class="primary" id="host">Host game</button>
+<form id="join"><input id="room" aria-label="Room code" placeholder="Room code" maxlength="8" required autocomplete="off" spellcheck="false"><button>Join game</button></form>
+<p>Share the code only with your opponent. Online play uses PeerJS for matchmaking and WebRTC for gameplay.</p>
+</div>
+<div id="sharing" hidden><output id="code"></output><button id="copy">Copy code</button></div>
+<button id="back">Back to local</button>
+</dialog>
 <script src="arena.js"></script>
 <script src="art.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="online.js"></script>
 <script src="game.js"></script>
 </html>

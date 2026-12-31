@@ -1,6 +1,22 @@
-# Star Rift
+# Star Com
 
-Open index.html in a desktop browser with a shared keyboard. No installation, network connection or build step is needed. Keep index.html, game.js, art.js and arena.js together.
+[Play Star Com](https://vickenm.github.io/starcom/) in a desktop browser. Win five rounds to take the match.
+
+![Star Com gameplay](preview.png)
+
+## Online duel
+
+1. Choose **Online → Host game**. Copy the eight-character code and share it privately with your opponent.
+2. Your opponent opens the same game, chooses **Online**, enters the code and selects **Join game**.
+3. The host flies the cyan ship (P1). The guest flies the red ship (P2). Either keyboard layout controls your own ship online.
+
+Keep both tabs open and in the foreground. Either player can pause or resume. **Leave** ends the connection and restores your local game. Host a new room to reconnect.
+
+The host runs the simulation and sends game state over WebRTC. The guest sends controls. PeerJS Cloud handles matchmaking, and WebRTC may use relay servers. Only share a room code with someone you trust. Some networks may block connections. No accounts or saved matches are required.
+
+## Local duel
+
+Play on one keyboard by default. For offline play, download the repository and open index.html with the JavaScript files and vendor directory alongside it.
 
 | Player | Rotate | Thrust | Fire |
 | --- | --- | --- | --- |
@@ -20,6 +36,7 @@ Two layers of stars move and scale at different rates as the camera pans and zoo
 - arena.js runs the fixed-step simulation at 120 Hz.
 - art.js draws the background and ships from geometric primitives.
 - game.js handles input, audio, the HUD and rendering.
+- online.js handles room setup, remote input and match synchronization. The vendor directory contains PeerJS 1.5.5 and its MIT license.
 - Run `node arena.test.js` from the source folder to run the simulation tests.
 
 For a future Android release, the four web files can be bundled in an Android WebView. This prototype requires a physical keyboard. Touch or controller input, Android packaging, signing and device testing remain future work.
