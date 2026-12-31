@@ -55,7 +55,6 @@ function resize(){
   topEdge=89*unit;bottomEdge=H-Math.max(56,83*unit);
   const aspect=W/Math.max(100,bottomEdge-topEdge);
   if(game)game.resize(aspect);else game=new Arena(aspect,effect);
-  background();
 }
 resize();addEventListener("resize",resize);
 function hud(){
@@ -81,7 +80,7 @@ function hud(){
   ctx.restore();
 }
 function draw(time){
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(sky,0,0,W,H);
+  drawStars(game.cam,game.w,game.h);
   const {cam,w,h,ships,bullets}=game,k=W/w*cam.z;
   const X=x=>W/2+(x-cam.x)*k,Y=y=>(topEdge+bottomEdge)/2+(y-cam.y)*k;
   ctx.save();ctx.beginPath();ctx.rect(0,topEdge,W,bottomEdge-topEdge);ctx.clip();
