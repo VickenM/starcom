@@ -54,10 +54,14 @@ test("each player can win a five-round match",()=>{
 test("fast flyby accelerates and bends the flight path without damage",()=>{
   const game=new Arena(2),s=game.ships[0];
   s.vx=350;
-  run(game,90);
-  assert.ok(Math.hypot(s.vx,s.vy)>390);
-  run(game,150);
-  assert.ok(s.x>game.planet.x+300 && s.vy < -150);
+  let peakSpeed=0;
+  for(let frame=0;frame<240;frame++){
+    run(game,1);
+    peakSpeed=Math.max(peakSpeed,Math.hypot(s.vx,s.vy));
+  }
+  assert.ok(peakSpeed>470);
+  assert.ok(Math.hypot(s.x-game.planet.x,s.y-game.planet.y)>game.planet.range);
+  assert.ok(Math.atan2(-s.vy,s.vx)>75*Math.PI/180);
   assert.equal(s.hp,10);
 });
 test("both ships bounce, losing three health per impact",()=>{

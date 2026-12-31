@@ -10,7 +10,7 @@ class Arena {
     this.effect=effect;
     this.w=2000;
     this.h=this.w/aspect;
-    this.planet={x:this.w/2,y:this.h/2,r:75,range:300,mu:7400000};
+    this.planet={x:this.w/2,y:this.h/2,r:75,range:300,mu:14000000};
     this.score=[0,0];
     this.reset();
   }
