@@ -84,6 +84,8 @@ function draw(time){
   const {cam,w,h,ships,bullets}=game,k=W/w*cam.z;
   const X=x=>W/2+(x-cam.x)*k,Y=y=>(topEdge+bottomEdge)/2+(y-cam.y)*k;
   ctx.save();ctx.beginPath();ctx.rect(0,topEdge,W,bottomEdge-topEdge);ctx.clip();
+  const planet=game.planet;
+  drawPlanet(X(planet.x),Y(planet.y),planet.r*k);
   for(const p of bullets){
     ctx.save();ctx.translate(X(p.x),Y(p.y));ctx.rotate(Math.atan2(p.vy,p.vx));
     ctx.shadowColor=ctx.fillStyle=colors[p.i];ctx.shadowBlur=11;

@@ -10,6 +10,7 @@ class Arena {
     this.effect=effect;
     this.w=2000;
     this.h=this.w/aspect;
+    this.planet={x:this.w/2,y:this.h/2,r:75,range:300,mu:7400000};
     this.score=[0,0];
     this.reset();
   }
@@ -17,17 +18,40 @@ class Arena {
     this.finished=false;
     this.delay=0;
     this.bullets=[];
+    // Start outside the gravity well, with a clear firing lane.
+    const y=this.h/2+Math.min(145,Math.max(100,this.h*.22));
     this.ships=[0,1].map(i=>({
-      x:this.w*(i ? .636 : .364), y:this.h*(i ? .548 : .452),
-      a:Math.atan2(.096*this.h,.272*this.w)+i*Math.PI,
-      vx:0,vy:0,hp:10,cool:0,flash:0,thrust:false
+      x:this.w/2+(i?288:-288),y,a:i*Math.PI,
+      vx:0,vy:0,hp:10,cool:0,flash:0,impact:0,thrust:false
     }));
-    this.cam={x:this.w/2,y:this.h/2,z:1.65};
+    this.cam={x:this.w/2,y,z:1.60};
   }
   resize(aspect){
     const h=this.w/aspect;
     for(const obj of [...this.ships,...this.bullets,this.cam])obj.y*=h/this.h;
     this.h=h;
+    this.planet.y=h/2;
+  }
+  gravity(s,dt){
+    const p=this.planet,dx=p.x-s.x,dy=p.y-s.y,d=Math.hypot(dx,dy);
+    if(d>=p.range || !d)return;
+    // Inverse-square pull tapered to zero at the edge of the well.
+    const impulse=p.mu*(1/Math.max(d,p.r)**2-1/p.range**2)*dt/d;
+    s.vx+=dx*impulse;s.vy+=dy*impulse;
+  }
+  bounce(s,i){
+    const p=this.planet,dx=s.x-p.x,dy=s.y-p.y,d=Math.hypot(dx,dy);
+    const contact=p.r+22;
+    if(d>=contact)return;
+    const nx=d?dx/d:1,ny=d?dy/d:0;
+    s.x=p.x+nx*contact;s.y=p.y+ny*contact;
+    // Reflect only the inward velocity so grazing ships retain sideways speed.
+    const inward=Math.min(0,s.vx*nx+s.vy*ny);
+    s.vx-=1.72*inward*nx;s.vy-=1.72*inward*ny;
+    if(s.impact<=0){
+      s.hp=Math.max(0,s.hp-3);s.flash=.16;s.impact=.65;
+      this.effect("hit",{x:p.x+nx*p.r,y:p.y+ny*p.r},i);
+    }
   }
   move(p,dt){
     p.x=wrap(p.x+p.vx*dt,this.w);
@@ -68,11 +92,17 @@ class Arena {
       const dx=Math.cos(s.a),dy=Math.sin(s.a);
       s.thrust=keys.has(t);
       if(s.thrust){
+        // Thrust alone is capped, but preserve speed gained in a flyby.
+        const priorSpeed=Math.hypot(s.vx,s.vy);
         s.vx+=dx*320*dt; s.vy+=dy*320*dt;
-        const limit=Math.max(1,Math.hypot(s.vx,s.vy)/405);
+        const limit=Math.max(1,Math.hypot(s.vx,s.vy)/Math.max(405,priorSpeed));
         s.vx/=limit;s.vy/=limit;
       }
+      this.gravity(s,dt);
       this.move(s,dt);
+      s.impact-=dt;
+      this.bounce(s,i);
+      if(!s.hp)return;
       s.cool-=dt;s.flash-=dt;
       if(keys.has(f)&&s.cool<=0){
         const p={x:s.x+dx*32,y:s.y+dy*32,vx:s.vx+dx*790,vy:s.vy+dy*790,life:1.55,i};
@@ -83,6 +113,10 @@ class Arena {
     });
     this.bullets=this.bullets.filter(p=>{
       this.move(p,dt);
+      if(Math.hypot(p.x-this.planet.x,p.y-this.planet.y)<=this.planet.r){
+        this.effect("hit",p,p.i);
+        return false;
+      }
       const s=this.ships[1-p.i];
       if(Math.hypot(delta(s.x-p.x,this.w),delta(s.y-p.y,this.h))<25){
         s.hp=Math.max(0,s.hp-1);s.flash=.08;

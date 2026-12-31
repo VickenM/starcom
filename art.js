@@ -73,3 +73,41 @@ function ship(i,x,y,angle,scale,thrust,time,flash=false){
   ctx.restore();
 }
 
+
+// Cache the lit sphere once. Its projected radius follows the same camera as the ships.
+const planetArt=(()=>{
+  const tile=document.createElement("canvas");
+  tile.width=tile.height=256;
+  const c=tile.getContext("2d");
+  c.translate(128,128);
+  const glow=c.createRadialGradient(0,0,78,0,0,126);
+  glow.addColorStop(0,"#ff9c5480");glow.addColorStop(.25,"#fe744437");glow.addColorStop(1,"#e5564800");
+  c.fillStyle=glow;c.fillRect(-128,-128,256,256);
+  const bands=[[254,188,104],[255,216,146],[218,109,74],[255,164,84],[255,196,120],[195,79,66],[235,135,70],[255,205,144]];
+  for(let y=-80;y<80;y++)for(let x=-80;x<80;x++){
+    const u=(x+.5)/80,v=(y+.5)/80,r2=u*u+v*v;
+    if(r2>1)continue;
+    const z=Math.sqrt(1-r2);
+    const lat=.93*v+.36*u+.21*z;
+    const lon=Math.atan2(.93*u-.36*v,z);
+    const storm=Math.hypot((lon+.23)*.52,(lat-.29)*1.6);
+    let stripe=lat*17+.36*Math.sin(6*lon+lat*9)+.16*Math.cos(17*lon-13*lat);
+    if(storm<.17)stripe=storm*39;
+    const rgb=bands[Math.floor(stripe+48)%8];
+    const sun=-.72*u-.56*v+.39*z;
+    const light=Math.round(Math.pow(clamp(sun+.055,0,1),.62)*12)/12;
+    const rim=Math.pow(1-z,3);
+    const haze=clamp(1-Math.abs(sun)*3,0,1);
+    const red=25+rgb[0]*light+85*haze+rim*155;
+    const green=16+rgb[1]*light+14*haze+rim*125;
+    const blue=49+rgb[2]*light*.83+30*haze+rim*140;
+    c.fillStyle='rgb('+red+' '+green+' '+blue+')';
+    c.fillRect(x,y,1,1);
+  }
+  return tile;
+})();
+function drawPlanet(x,y,r){
+  ctx.imageSmoothingEnabled=false;
+  const half=r*128/80;
+  ctx.drawImage(planetArt,x-half,y-half,2*half,2*half);
+}

@@ -5,8 +5,9 @@ function run(game,frames,...codes){
   const keys=new Set(codes);
   for(let n=0;n<frames;n++)game.step(1/120,keys);
 }
-test("coasting retains velocity through a turn",()=>{
+test("coasting outside the gravity well retains velocity through a turn",()=>{
   const game=new Arena(2),s=game.ships[0];
+  s.x=340;
   run(game,60,"KeyW");
   const {x,vx,vy}=s;
   run(game,120,"KeyD");
@@ -15,7 +16,7 @@ test("coasting retains velocity through a turn",()=>{
 });
 test("zoom follows separation",()=>{
   const game=new Arena(2);
-  game.ships[0].x=1200;game.ships[0].y=game.ships[1].y;
+  game.ships[0].x=1400;game.ships[0].y=game.ships[1].y;
   run(game,120);
   assert.ok(game.cam.z>2.4);
   game.ships[0].x=300;game.ships[1].x=1700;
@@ -50,3 +51,37 @@ test("each player can win a five-round match",()=>{
   }
 });
 
+test("fast flyby accelerates and bends the flight path without damage",()=>{
+  const game=new Arena(2),s=game.ships[0];
+  s.vx=350;
+  run(game,90);
+  assert.ok(Math.hypot(s.vx,s.vy)>390);
+  run(game,150);
+  assert.ok(s.x>game.planet.x+300 && s.vy < -150);
+  assert.equal(s.hp,10);
+});
+test("both ships bounce, losing three health per impact",()=>{
+  const game=new Arena(2);
+  game.ships.forEach((s,i)=>{
+    const sign=i?1:-1;
+    s.x=game.planet.x+98*sign;s.y=game.planet.y;s.vx=-200*sign;
+  });
+  run(game,1);
+  assert.ok(game.ships[0].vx<0 && game.ships[1].vx>0);
+  assert.deepEqual(game.ships.map(s=>s.hp),[7,7]);
+});
+test("slow ship near the surface cannot thrust directly out of the well",()=>{
+  const game=new Arena(2),s=game.ships[0];
+  s.x=game.planet.x+104;s.y=game.planet.y;s.a=0;
+  run(game,60,"KeyW");
+  assert.ok(s.x<game.planet.x+110);
+  assert.equal(s.hp,7);
+  run(game,100,"KeyW");
+  assert.ok(s.hp<7);
+});
+test("planet intercepts lasers",()=>{
+  const game=new Arena(2);
+  game.bullets.push({x:900,y:500,vx:790,vy:0,life:1,i:0});
+  run(game,8);
+  assert.equal(game.bullets.length,0);
+});

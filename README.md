@@ -11,6 +11,8 @@ Hold fire for repeated shots. Release thrust to coast. To brake, face opposite y
 
 Escape pauses or resumes. M toggles sound. R starts a rematch after a match ends.
 
+The central planet pulls both ships toward it. Approach at speed and aim past the edge to sling around it. Near the surface, gravity can overpower the engines. A collision bounces the ship and costs three hit points, compared with one for a laser. A ship trapped against the surface takes damage again after 0.65 seconds. The planet blocks shots.
+
 Two layers of stars move and scale at different rates as the camera pans and zooms. Ships and shots wrap across both axes. The camera pulls back near the edges to keep both sides visible.
 
 ## Development
