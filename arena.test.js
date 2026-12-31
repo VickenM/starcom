@@ -14,12 +14,20 @@ test("coasting outside the gravity well retains velocity through a turn",()=>{
   assert.equal(s.vx,vx);assert.equal(s.vy,vy);
   assert.ok(Math.abs(s.x-x-vx)<1e-6);
 });
+test("larger arena keeps the starting view and centers the planet",()=>{
+  const game=new Arena(2);
+  assert.deepEqual([game.w,game.h],[3000,1500]);
+  assert.equal(game.w/game.cam.z,1250);
+  game.resize(1.5);
+  assert.deepEqual([game.w,game.h],[3000,2000]);
+  assert.deepEqual([game.planet.x,game.planet.y],[1500,1000]);
+});
 test("zoom follows separation",()=>{
   const game=new Arena(2);
-  game.ships[0].x=1400;game.ships[0].y=game.ships[1].y;
+  game.ships[0].x=game.ships[1].x+112;
   run(game,120);
-  assert.ok(game.cam.z>2.4);
-  game.ships[0].x=300;game.ships[1].x=1700;
+  assert.ok(game.w/game.cam.z<830);
+  game.ships[0].x=300;game.ships[1].x=game.w-300;
   run(game,120);
   assert.ok(game.cam.z<1.01);
 });
@@ -85,7 +93,7 @@ test("slow ship near the surface cannot thrust directly out of the well",()=>{
 });
 test("planet intercepts lasers",()=>{
   const game=new Arena(2);
-  game.bullets.push({x:900,y:500,vx:790,vy:0,life:1,i:0});
+  game.bullets.push({x:game.planet.x-100,y:game.planet.y,vx:790,vy:0,life:1,i:0});
   run(game,8);
   assert.equal(game.bullets.length,0);
 });

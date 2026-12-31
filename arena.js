@@ -8,7 +8,7 @@ const delta = (x,w)=>wrap(x+w/2,w)-w/2;
 class Arena {
   constructor(aspect,effect=()=>{}){
     this.effect=effect;
-    this.w=2000;
+    this.w=3000;
     this.h=this.w/aspect;
     this.planet={x:this.w/2,y:this.h/2,r:75,range:300,mu:14000000};
     this.score=[0,0];
@@ -24,7 +24,7 @@ class Arena {
       x:this.w/2+(i?288:-288),y,a:i*Math.PI,
       vx:0,vy:0,hp:10,cool:0,flash:0,impact:0,thrust:false
     }));
-    this.cam={x:this.w/2,y,z:1.60};
+    this.cam={x:this.w/2,y,z:this.w/1250};
   }
   resize(aspect){
     const h=this.w/aspect;
@@ -63,11 +63,13 @@ class Arena {
     const edge=Math.min(...this.ships.map(s=>Math.min(s.x,this.w-s.x,s.y,this.h-s.y)));
     // Ease out before a crossing so the opposite edge is already visible.
     const t=clamp((edge-45)/Math.min(275,this.h*.32),0,1);
-    const target=1+(clamp(.93/(spread+.292),1,2.45)-1)*t*t*(3-2*t);
+    // Frame nearby ships in world units so a wider arena only extends the zoom-out.
+    const framing=clamp(.93/(spread+584/this.w),1,this.w/816);
+    const target=1+(framing-1)*t*t*(3-2*t);
     c.z+=(target-c.z)*(1-Math.exp(-(target<c.z?13:5)*dt));
-    c.z=Math.min(c.z,1+1.45*(edge/120)**2);
+    c.z=Math.min(c.z,1+(this.w/816-1)*(edge/120)**2);
     // Keep both ships inside the frame even when they separate rapidly.
-    c.z=Math.min(c.z,1/Math.min(1,spread+.14));
+    c.z=Math.min(c.z,1/Math.min(1,spread+280/this.w));
     for(const axis of ["x","y"]){
       const size=axis==="x"?this.w:this.h, half=size/(2*c.z);
       const mid=(a[axis]+b[axis])/2;
