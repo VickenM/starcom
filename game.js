@@ -52,7 +52,11 @@ function resize(){
   const d=Math.min(devicePixelRatio,2);
   canvas.width=W*d;canvas.height=H*d;ctx.setTransform(d,0,0,d,0,0);
   unit=Math.min(W/1280,H/670,1.55);
-  topEdge=89*unit;bottomEdge=H-Math.max(56,83*unit);
+  topEdge=Math.ceil(89*unit);
+  // On narrow screens the Online button sits above the other controls.
+  const controlsTop=Math.min(document.querySelector("nav").getBoundingClientRect().top,
+                             document.getElementById("online").getBoundingClientRect().top);
+  bottomEdge=Math.floor(Math.min(H-Math.max(56,83*unit),controlsTop-10));
   const aspect=W/Math.max(100,bottomEdge-topEdge);
   if(!game)game=new Arena(aspect,effect);
   else if(!online.role)game.resize(aspect);
@@ -81,10 +85,11 @@ function hud(){
   ctx.restore();
 }
 function draw(time){
-  drawStars(game.cam,game.w,game.h);
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
   const {cam,w,h,ships,bullets}=game,scale=Math.min(W/w,(bottomEdge-topEdge)/h),k=scale*cam.z;
   const X=x=>W/2+(x-cam.x)*k,Y=y=>(topEdge+bottomEdge)/2+(y-cam.y)*k;
   ctx.save();ctx.beginPath();ctx.rect((W-w*scale)/2,(topEdge+bottomEdge-h*scale)/2,w*scale,h*scale);ctx.clip();
+  drawStars(cam,w,h);
   const planet=game.planet;
   drawPlanet(X(planet.x),Y(planet.y),planet.r*k);
   for(const p of bullets){
